@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY simulator ./simulator
+COPY scripts ./scripts
 
 EXPOSE 8000
 # Single worker only: the port pool lives in process memory.

@@ -10,6 +10,9 @@ Env vars:
   DEVICE2          default thermostat-2
   DEVICE1_CONTROL  host:port of device 1's UDP socket (default 127.0.0.1:9101)
   POOL_SIZE        expected pool size (default 5)
+
+``--base URL`` is accepted as a shorthand for API_BASE (also when API_BASE is
+already set in the environment).
 """
 from __future__ import annotations
 
@@ -21,6 +24,9 @@ import threading
 import time
 import urllib.error
 import urllib.request
+
+if "--base" in sys.argv:
+    os.environ["API_BASE"] = sys.argv[sys.argv.index("--base") + 1]
 
 API_BASE = os.environ.get("API_BASE", "http://127.0.0.1:8000").rstrip("/")
 DEVICE1 = os.environ.get("DEVICE1", "thermostat-1")

@@ -33,3 +33,29 @@ services:
       LISTEN_PORT: "9102"
       RESPONSE_DELAY_SECONDS: "0.2"
       TEMP_BASE: "-21.5"
+
+  # Demo of the blocked-send path.  Same image and device configuration as
+  # `api`, but a single pool port and a wrapper that makes the kernel send for
+  # (port 5001, thermostat-1) report "not writable" during a window.  Run:
+  #   docker compose --profile blocked-send up --build blocked-api
+  #   python3 scripts/blocked_send_check.py --base http://127.0.0.1:8001
+  blocked-api:
+    profiles: ["blocked-send"]
+    build: .
+    command: ["python", "scripts/blocked_send_demo_api.py"]
+    ports:
+      - "8001:8000"
+    environment:
+      DEVICES: '{"thermostat-1": "thermostat-1:9101", "thermostat-2": "thermostat-2:9102"}'
+      PORT_POOL: "5001"
+      QUERY_TIMEOUT_SECONDS: "1.0"
+      QUARANTINE_SECONDS: "30.0"
+      BLOCK_DEVICE: "thermostat-1"
+      BLOCK_PORT: "5001"
+      BLOCK_AFTER: "1.0"
+      BLOCK_FOR: "8.0"
+      BIND_HOST: "0.0.0.0"
+      BIND_PORT: "8000"
+    depends_on:
+      - thermostat-1
+      - thermostat-2

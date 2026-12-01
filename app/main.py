@@ -81,14 +81,19 @@ async def sample(device: str = Query(..., description="device name from /devices
             detail=f"device {device!r} is busy: no pool port available right now",
         )
     except QueryTimeoutError as exc:
-        raise HTTPException(
-            status_code=504,
-            detail=(
+        if exc.sent:
+            detail = (
                 f"device {device!r} did not answer within "
                 f"{settings.query_timeout_seconds}s; port {exc.port} quarantined "
                 f"for this device for {exc.quarantine_seconds}s"
-            ),
-        )
+            )
+        else:
+            detail = (
+                f"device {device!r} was not reachable within "
+                f"{settings.query_timeout_seconds}s: the query could not be sent "
+                f"(local send buffer blocked); port pair released, nothing queued"
+            )
+        raise HTTPException(status_code=504, detail=detail)
     except OSError as exc:
         raise HTTPException(status_code=502, detail=f"failed to query device {device!r}: {exc}")
     text = data.decode("ascii", "replace").strip()
